@@ -1,5 +1,9 @@
+
 import { PropKind, PropSpawnMode } from '../sim/propsCatalog';
 import { MapId, VehicleId } from '../sim/types';
+
+const SERVER_HTTP_URL = 'https://testestststtssttsst.onrender.com';
+const SERVER_WS_URL = 'wss://testestststtssttsst.onrender.com/ws';
 
 export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 'reconnecting';
 
@@ -252,7 +256,7 @@ export class MultiplayerClient {
   public async verifyToken(token: string): Promise<UserProfile | null> {
     if (!token) return null;
     try {
-      const res = await fetch('/api/auth/verify', {
+      const res = await fetch(`${SERVER_HTTP_URL}/api/auth/verify`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -278,7 +282,7 @@ export class MultiplayerClient {
 
   public async register(username: string, password: string): Promise<{ profile?: UserProfile; error?: string }> {
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await fetch(`${SERVER_HTTP_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
@@ -297,7 +301,7 @@ export class MultiplayerClient {
 
   public async login(username: string, password: string): Promise<{ profile?: UserProfile; error?: string }> {
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch(`${SERVER_HTTP_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
@@ -324,7 +328,7 @@ export class MultiplayerClient {
     }
     this.sendAuthToAllSockets({ type: 'auth:unbind' });
     if (token) {
-      void fetch('/api/auth/logout', {
+      void fetch(`${SERVER_HTTP_URL}/api/auth/logout`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       }).catch(() => {
@@ -373,7 +377,7 @@ export class MultiplayerClient {
 
   public async refreshRooms(): Promise<void> {
     try {
-      const res = await fetch('/api/rooms', { cache: 'no-store' });
+      const res = await fetch(`${SERVER_HTTP_URL}/api/rooms`, { cache: 'no-store' });
       if (!res.ok) return;
       const data = (await res.json()) as { rooms?: NetRoomSummary[] };
       if (Array.isArray(data.rooms)) {
@@ -386,8 +390,7 @@ export class MultiplayerClient {
 
   private openLobbySocket(): void {
     if (!this.lobbyOpen || this.lobbyWs || this.status !== 'disconnected') return;
-    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const url = `${proto}//${window.location.host}/ws`;
+    const url = SERVER_WS_URL;
     let ws: WebSocket;
     try {
       ws = new WebSocket(url);
@@ -528,8 +531,7 @@ export class MultiplayerClient {
 
   private openSocket(isReconnect: boolean): void {
     this.setStatus(isReconnect ? 'reconnecting' : 'connecting', null);
-    const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const url = `${proto}//${window.location.host}/ws`;
+    const url = SERVER_WS_URL;
     let ws: WebSocket;
     try {
       ws = new WebSocket(url);
@@ -730,3 +732,4 @@ export class MultiplayerClient {
     this.disconnect();
   }
 }
+
