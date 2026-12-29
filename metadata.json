@@ -1,0 +1,6 @@
+{
+  "name": "Полигон",
+  "description": "3D-симулятор физики автомобилей и мягких деформаций кузова с полигоном для краш-тестов, подвеской, замедлением времени и визуализацией силового каркаса.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
